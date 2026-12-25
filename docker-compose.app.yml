@@ -1,0 +1,28 @@
+# Complète docker-compose.yml (la base) avec le back et le front
+services:
+  db:
+    healthcheck:
+      # -h localhost : attend la fin de l'initialisation (init.sql compris)
+      test: ["CMD-SHELL", "pg_isready -h localhost -U hello -d hello"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  back:
+    build: .
+    image: hello-back
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/hello
+      DB_USER: hello
+      DB_PASSWORD: hello
+    depends_on:
+      db:
+        condition: service_healthy
+
+  front:
+    build: ../hello-front
+    image: hello-front
+    ports:
+      - "127.0.0.1:8081:80"
+    depends_on:
+      - back
