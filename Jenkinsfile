@@ -24,11 +24,23 @@ pipeline {
                 sh 'docker build -t hello-back:$BUILD_NUMBER -t hello-back:latest .'
             }
         }
+
+        stage('Déploiement') {
+            steps {
+                // Démarre aussi la base si elle est arrêtée
+                // --wait : échoue si le conteneur ne devient pas "healthy"
+                sh '''
+                    cd "$APP_DIR"
+                    docker compose -f docker-compose.yml -f docker-compose.app.yml \\
+                        up -d --no-build --wait --wait-timeout 120 back
+                '''
+            }
+        }
     }
 
     post {
         success {
-            echo "Image hello-back:${env.BUILD_NUMBER} créée"
+            echo "Image hello-back:${env.BUILD_NUMBER} déployée"
         }
         failure {
             echo 'Échec : regarde les lignes ci-dessus pour trouver l\'erreur'

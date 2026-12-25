@@ -15,6 +15,12 @@ services:
       DB_URL: jdbc:postgresql://db:5432/hello
       DB_USER: hello
       DB_PASSWORD: hello
+    healthcheck:
+      # "healthy" seulement si l'API répond
+      test: ["CMD-SHELL", "curl -fs http://localhost:8080/api/message || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
     depends_on:
       db:
         condition: service_healthy
@@ -24,5 +30,10 @@ services:
     image: hello-front
     ports:
       - "127.0.0.1:8081:80"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/ > /dev/null || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
     depends_on:
       - back
